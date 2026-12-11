@@ -131,6 +131,15 @@ resource "aws_apigatewayv2_stage" "default" {
   name        = "$default"
   auto_deploy = true
 
+  dynamic "route_settings" {
+    for_each = var.throttling == null ? [] : [var.throttling]
+    content {
+      route_key              = aws_apigatewayv2_route.count.route_key
+      throttling_rate_limit  = route_settings.value.rate_limit
+      throttling_burst_limit = route_settings.value.burst_limit
+    }
+  }
+
   tags = var.tags
 }
 

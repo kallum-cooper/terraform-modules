@@ -17,6 +17,7 @@ This counts requests to the counter endpoint. It does not count unique visitors.
 - `allowed_origins`
 - `log_retention_days`
 - `tags`
+- `throttling` (optional object with `rate_limit` in requests/second and integer `burst_limit`; default `null` leaves custom route throttling unconfigured)
 
 ## Outputs
 
@@ -41,6 +42,8 @@ module "site_visit_counter" {
 ```
 
 Use `module.site_visit_counter.counter_url` in the site JavaScript.
+
+For a low-traffic portfolio, set `throttling = { rate_limit = 2, burst_limit = 5 }` to limit requests reaching the counter's Lambda and DynamoDB. This is shared across all callers, rather than a per-IP limit. API Gateway throttling is best-effort and is not a guaranteed spending cap. Excess requests may receive HTTP 429; the website's existing counter script hides the counter if its request fails. Requests rejected at the API layer can still contribute to API Gateway charges.
 
 ## How it works
 
